@@ -1,0 +1,24 @@
+services:
+  main:
+    container_name: main
+    build:
+      context: .
+      dockerfile: ./main/Dockerfile
+    develop:
+      watch:
+        - action: rebuild
+          path: ./main/package.json
+        - action: rebuild
+          path: ./main/Dockerfile
+        - action: sync
+          path: ./main
+          target: /app
+          ignore:
+            - node_modules/
+            - Dockerfile
+            - package.json
+            - README.md
+    ports:
+      - "3000:3000"
+    stdin_open: true
+    tty: true
