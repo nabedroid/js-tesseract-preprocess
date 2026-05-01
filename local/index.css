@@ -1,0 +1,29 @@
+img { max-width: 100%; }
+
+.ocr_page, .ocr_carea, .ocr_par, .ocr_line, .ocrx_word{
+  position: absolute;
+  margin: 0px;
+  overflow: hidden;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+/* ページ */
+.ocr_page { border: 2px solid #333; }
+/* エリア */
+.ocr_carea { border: 2px solid #2ecc71; }
+/* 段落 */
+.ocr_par { border: 1px dashed #e67e22; } 
+/* 行 */
+.ocr_line { border: 1px solid #3498db; }
+/* 単語 */
+.ocrx_word {
+  border: 1px solid #e74c3c;               
+  color: #FF0000;
+  white-space: nowrap;
+  pointer-events: all;
+  &:hover {
+    color: #FFFFFF;
+    background-color: #00000070;
+  }
+}

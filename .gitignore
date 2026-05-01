@@ -1,2 +1,4 @@
 opencv.js
 node_modules/
+*tmp*
+.vscode/

@@ -1,0 +1,38 @@
+<html>
+
+<head>
+  <script>
+    var Module = {
+      onRuntimeInitialized: function () {
+        console.log('opencv loaded')
+        main();
+      }
+    };
+  </script>
+  <script src="../main/public/opencv.js" async></script>
+  <script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js' async></script>
+  <script src="./index.js" defer></script>
+  <link rel="stylesheet" href="./index.css" />
+</head>
+
+<body>
+  <h1>元画像</h1>
+  <div>
+    <img id="input" src="./images/防水スポーツバック.png" />
+  </div>
+  <h1>加工画像</h1>
+  <div>
+    <img id="imageColor" />
+    <img id="imageGrey" />
+    <img id="imageBinary" />
+  </div>
+  <div id="progress"></div>
+  <h1>認識結果</h1>
+  <div id="text"></div>
+  <div class="ocr-container" style="position: relative; display: inline-block;">
+    <img src="./images/防水スポーツバック.png" id="source-image" style="display: block;" />
+    <div id="hocr-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></div>
+  </div>
+</body>
+
+</html>

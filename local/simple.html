@@ -1,0 +1,93 @@
+<html>
+  <head>
+    <script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
+    <script src="../main/public/opencv.js" async></script>
+    <style>
+      .result {
+        font: 16px 'monospace';
+        white-space: pre-wrap;    
+      }
+    </style>
+  </head>
+  <body>
+    <h1>元画像</h1>
+    <img id="input" src="images/防水スポーツバック.png" style="max-width: 100%; border: 1px solid;"/>
+    <img id="input2" style="max-width: 100%; border: 1px solid;"/>
+    <h1>加工画像</h1>
+    <canvas id="dst" style="max-width: 100%; border: 1px solid;" ></canvas>
+    <h1>認識結果</h1>
+    <textarea id="result_1" cols="50" rows="3" class="result"></textarea>
+    <textarea id="result_2" cols="50" rows="3" class="result"></textarea>
+    <script>
+      var Module = {
+        onRuntimeInitialized: async () => {
+          const canvas = document.getElementById('dst');
+          const imgElement = document.getElementById('input');
+          const mat = await cv.imread(imgElement);
+
+          const x = Math.floor(mat.cols * 0.33);
+          const y = Math.floor(mat.rows * 0.77);
+          const w = mat.cols - x;
+          const h = mat.rows - y;
+          const roi = mat.roi(new cv.Rect(x, y, w, h));
+
+          const gray = new cv.Mat();
+          cv.cvtColor(roi, gray, cv.COLOR_RGBA2GRAY);
+          const resizedGray = new cv.Mat();
+          cv.resize(gray, resizedGray, new cv.Size(gray.cols * 3, gray.rows * 3), 0, 0, cv.INTER_CUBIC);
+          const binary = new cv.Mat();
+          cv.threshold(resizedGray, binary, 220, 255, cv.THRESH_BINARY_INV);
+
+          const contours = new cv.MatVector();
+          const hierarchy = new cv.Mat();
+          cv.findContours(binary, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+          
+          const mask = cv.Mat.zeros(binary.rows, binary.cols, cv.CV_8UC1);
+          for (let i = 0; i < contours.size(); i++) {
+            const cnt = contours.get(i);
+            // 輪郭を矩形にする
+            const rect = cv.boundingRect(cnt);
+            // 1. 輪郭が画像端でないこと
+            const isInner = 2 < rect.x && rect.x < (binary.cols - 2) && 2 < rect.y && rect.y < (binary.rows - 2);
+            // 2. 輪郭のアスペクト比が1:1以上であること
+            const isAspect = (rect.height / rect.width) >= 1.0;
+            // 3. 縦幅が画像の0.5～0.9
+            const isHeight = (binary.rows * 0.5) <= rect.height && rect.height <= (binary.rows * 0.9);
+            // 4. 矩形が画像の中央付近（Y座標のみ）
+            const centerY = rect.y + rect.height / 2;
+            const isCenterY = (binary.rows * 0.3) <= centerY && centerY <= (binary.rows * 0.7);
+            if (isInner && isAspect && isHeight && isCenterY) {
+              cv.drawContours(mask, contours, i, new cv.Scalar(255), -1, cv.LINE_8, hierarchy, 0);
+            }
+          }
+
+          const dst = new cv.Mat(gray.rows, gray.cols, cv.CV_8UC1, new cv.Scalar([255, 255, 255, 255]));
+          //const dst = new cv.Mat();
+          gray.copyTo(dst, mask);
+          cv.imshow(canvas, dst);
+
+          const worker = await Tesseract.createWorker();
+
+          const ret1 = await worker.recognize(imgElement);
+          document.getElementById('result_1').value = ret1.data.text;
+          console.log(ret1);
+
+          // const ret2= await worker.recognize(canvas);
+          // document.getElementById('result_2').value = ret2.data.text;
+          // console.log(ret2);
+
+          await worker.terminate();
+          mat.delete();
+          dst.delete();
+          roi.delete();
+          gray.delete();
+          resizedGray.delete();
+          binary.delete();
+          contours.delete();
+          hierarchy.delete();
+          mask.delete();
+        }
+      };
+    </script>
+  </body>
+</html>

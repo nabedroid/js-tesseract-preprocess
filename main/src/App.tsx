@@ -68,10 +68,10 @@ function App() {
       const imageMat = matManager.add(await MatUtils.fromUrl('/screenshot.png'));
       setSrcImage(new ProcessImage({ title: '元の画像', mat: imageMat }));
 
-      const iconMat = matManager.add(MatUtils.crop(imageMat, 669, 196, 108, 107));
+      const iconMat = matManager.add(MatUtils.crop(imageMat, 1211, 425, 104, 111));
       setIconImage(new ProcessImage({ title: 'アイコン部分', mat: iconMat }));
 
-      const numberMat = matManager.add(MatUtils.crop(iconMat, 0, iconMat.rows * 0.8, iconMat.cols, iconMat.rows * 0.2));
+      const numberMat = matManager.add(MatUtils.crop(iconMat, 0, iconMat.rows * 0.7, iconMat.cols, iconMat.rows * 0.3));
       setNumberImage(new ProcessImage({ title: '数字部分', mat: numberMat }));
 
       const results: PreprocessResult[] = [];
